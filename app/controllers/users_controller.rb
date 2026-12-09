@@ -1,5 +1,5 @@
 class UsersController < ApplicationController
-  allow_unauthenticated_access only: [:new, :create]
+  allow_unauthenticated_access only: [ :new, :create ]
   before_action :set_user, only: %i[ show edit update ]
 
   # GET /users or /users.json
