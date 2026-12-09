@@ -1,6 +1,6 @@
 class UsersController < ApplicationController
   allow_unauthenticated_access only: [:new, :create]
-  before_action :set_user, only: %i[ show edit update destroy ]
+  before_action :set_user, only: %i[ show edit update ]
 
   # GET /users or /users.json
   def index
@@ -50,7 +50,8 @@ class UsersController < ApplicationController
 
   # DELETE /users/1 or /users/1.json
   def destroy
-    @user.destroy!
+    user = User.includes(:sessions).find(params.expect(:id))
+    user.destroy!
 
     respond_to do |format|
       format.html { redirect_to users_path, notice: "User was successfully destroyed.", status: :see_other }
