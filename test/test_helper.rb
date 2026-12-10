@@ -14,3 +14,18 @@ module ActiveSupport
     # Add more helper methods to be used by all tests here...
   end
 end
+
+# Following module and prepend can be removed once capybara fixes issue with Chrome
+module ChromeResetWithoutWildcard
+  private
+
+  def execute_cdp(cmd, params = {})
+    return super unless cmd == "Storage.clearDataForOrigin" && params[:origin] == "*"
+
+    super("Network.clearBrowserCookies")
+    return unless params[:storageTypes].include?("local_storage")
+
+    super(cmd, { origin: Capybara.current_session.server.base_url, storageTypes: "local_storage" })
+  end
+end
+Capybara::Selenium::Driver::ChromeDriver.prepend(ChromeResetWithoutWildcard)
